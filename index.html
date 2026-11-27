@@ -623,7 +623,7 @@ var PAGES = {
   privacy:{title:'Privacy Policy', body:'<h2>What we collect</h2><p>We collect only what we need to deliver your order: your name, phone number, address and order details.</p><h2>How we use it</h2><ul><li>To confirm, pack and deliver your order.</li><li>To call or message you about delivery.</li><li>To improve our service based on overall order patterns.</li></ul><h2>What we never do</h2><p>We never sell your personal information to anyone. Payment details shared for bKash / Nagad verification are used only to match your payment to your order.</p><h2>Your control</h2><p>You can ask us to delete your account information any time by calling <b>01400 661593</b>.</p>'}
 };
 var FAQS = [
-  ['How can I order from SP Bazar?','Browse products, add them to your cart, go to checkout, fill in your name, phone and address, choose a payment method and place the order. Placing the order opens WhatsApp with your order details ready — press Send and the order reaches us right away. We then call you to confirm, and you get an order ID to track your delivery.'],
+  ['How can I order from SP Bazar?','Browse products, add them to your cart, then sign in (or create a free account) — an account is required to place an order. At checkout, fill in your name, phone and address, choose a payment method and place the order. Placing the order opens WhatsApp with your order details ready — press Send and the order reaches us right away. We then call you to confirm, and you get an order ID to track your delivery.'],
   ['What payment methods do you accept?','Cash on Delivery, bKash and Nagad. For bKash / Nagad, send money to 01400 661593 and enter your transaction ID at checkout.'],
   ['How long does delivery take?','Inside Dhaka: 24–48 hours. Outside Dhaka: 2–4 working days through our courier partners.'],
   ['Is there a delivery charge?','Yes — ৳60 inside Dhaka and ৳120 outside Dhaka. Delivery is free inside Dhaka on orders over ৳2,000.'],
@@ -636,6 +636,7 @@ var FAQS = [
 var cart = {}; /* key: productId:variantIdx -> {pid, vi, qty} */
 var orders = [];
 var user = null;
+var pendingAfterLogin = null;
 var shopState = {cat:'All', query:'', sort:'featured', saleOnly:false, shown:10};
 
 function $(s, el){ return (el||document).querySelector(s); }
@@ -673,6 +674,28 @@ function addToCart(pid, vi, qty){
 function setQty(key, qty){
   if(qty <= 0) delete cart[key]; else cart[key].qty = qty;
   syncCartBadges();
+}
+/* Ordering requires an account: guests go to sign in first, then straight back to checkout */
+function goCheckout(){
+  if(user){ location.hash = '#/checkout'; return; }
+  pendingAfterLogin = '#/checkout';
+  toast('অর্ডার করতে আগে সাইন ইন করুন — please sign in to place your order');
+  location.hash = '#/account';
+}
+function afterAuth(msg){
+  syncCartBadges(); toast(msg);
+  if(pendingAfterLogin){ var n = pendingAfterLogin; pendingAfterLogin = null; location.hash = n; }
+  else render();
+}
+function loginGateView(){
+  var lock = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+  return '<div class="wrap"><div class="page-hero"><h1>Checkout</h1><p>One quick step before your order.</p></div>' +
+  '<div class="success-box">' +
+    '<div class="tick" style="background:var(--orange-soft);color:var(--orange-dark)">' + lock + '</div>' +
+    '<h1 style="font-size:23px">Sign in to place your order</h1>' +
+    '<p class="bn" style="color:var(--muted);margin:10px 0 0">অর্ডার করতে হলে আগে সাইন ইন করতে হবে। চিন্তা নেই — আপনার কার্টের সব পণ্য ঠিকঠাক থাকবে, সাইন ইন করলেই সরাসরি চেকআউটে চলে যাবেন।</p>' +
+    '<div class="btn-row" style="justify-content:center;margin-top:20px"><button class="btn btn-solid" data-login-next="#/checkout">Sign In / Register</button><button class="btn btn-line" data-goto="#/shop">Continue Shopping</button></div>' +
+  '</div></div>';
 }
 
 /* ================= Card builders ================= */
@@ -885,7 +908,8 @@ function cartView(){
       '<div class="sum-row"><span>Delivery (Dhaka)</span><span>' + (fee === 0 ? 'Free' : tk(fee)) + '</span></div>' +
       (fee > 0 ? '<p style="font-size:13px;color:var(--muted);margin:4px 0 0">Add ' + tk(2000 - total) + ' more for free delivery inside Dhaka.</p>' : '') +
       '<div class="sum-row total"><span>Total</span><span>' + tk(total + fee) + '</span></div>' +
-      '<button class="btn btn-solid" data-goto="#/checkout">Proceed to Checkout</button>' +
+      '<button class="btn btn-solid" data-checkout>Proceed to Checkout</button>' +
+      (user ? '' : '<p style="font-size:13px;color:var(--muted);margin:10px 0 0">You will be asked to sign in before placing your order.</p>') +
       '<button class="btn btn-line" data-goto="#/shop" style="margin-top:9px">Continue Shopping</button></aside></div></div>';
 }
 function checkoutView(){
@@ -895,7 +919,7 @@ function checkoutView(){
     var it = cart[k], p = prod(it.pid), v = p.variants[it.vi];
     return '<div class="sum-row"><span>' + p.name + ' (' + v[0] + ') × ' + it.qty + '</span><span>' + tk(v[1]*it.qty) + '</span></div>';
   }).join('');
-  return '<div class="wrap"><div class="page-hero"><h1>Checkout</h1><p>Cash on Delivery, bKash and Nagad accepted.</p></div>' +
+  return '<div class="wrap"><div class="page-hero"><h1>Checkout</h1><p>Cash on Delivery, bKash and Nagad accepted. Ordering as <b>' + user.name + '</b> (' + user.phone + ').</p></div>' +
   '<form id="checkoutForm"><div class="cart-layout"><div class="form-card"><h3>Billing &amp; Delivery Details</h3><div class="f-grid">' +
     '<div class="f-field"><label for="coName">Full Name *</label><input id="coName" required placeholder="Your name" value="' + (user ? user.name : '') + '" /></div>' +
     '<div class="f-field"><label for="coPhone">Phone Number *</label><input id="coPhone" required placeholder="01XXXXXXXXX" inputmode="tel" value="' + (user ? user.phone : '') + '" /></div>' +
@@ -1002,6 +1026,7 @@ function accountView(){
       '<button class="btn btn-line" id="logoutBtn">Sign Out</button></aside></div></div>';
   }
   return '<div class="wrap"><div class="auth-card"><h1>Welcome to SP Bazar</h1><p class="sub">Sign in to see your orders, or create a new account.</p>' +
+  (pendingAfterLogin ? '<div class="pay-note show" style="margin:0 0 18px"><b>Sign in to finish your order.</b> <span class="bn">অর্ডার করতে সাইন ইন আবশ্যক</span> — after signing in you will go straight to checkout, and your cart stays exactly as it is.</div>' : '') +
   '<div class="auth-tabs"><button class="on" id="tabLogin">Sign In</button><button id="tabRegister">Register</button></div>' +
   '<form id="loginForm"><div class="f-field"><label for="liPhone">Phone Number</label><input id="liPhone" required placeholder="01XXXXXXXXX" inputmode="tel" /></div>' +
   '<div class="f-field"><label for="liPass">Password</label><input id="liPass" type="password" required placeholder="Your password" /></div>' +
@@ -1064,7 +1089,7 @@ function render(){
   else if(path === 'shop'){ if(r.params.cat !== undefined && r.params.cat !== shopState.cat){ shopState.cat = r.params.cat || 'All'; shopState.shown = 10; } if(r.params.q !== undefined){ shopState.query = r.params.q; shopState.cat = 'All'; shopState.shown = 10; } html = shopView(); }
   else if(path.indexOf('product/') === 0){ var pid = parseInt(path.split('/')[1], 10); if(pdState.pid !== pid){ pdState = {pid: pid, vi: 0, qty: 1}; } html = productView(pid); }
   else if(path === 'cart') html = cartView();
-  else if(path === 'checkout') html = checkoutView();
+  else if(path === 'checkout') html = user ? checkoutView() : loginGateView();
   else if(path.indexOf('success/') === 0) html = successView(path.split('/')[1]);
   else if(path === 'track') html = trackView();
   else if(path === 'blogs') html = blogsView();
@@ -1119,7 +1144,7 @@ function afterRender(path){
     $('#qPlus').addEventListener('click', function(){ pdState.qty = Math.min(99, pdState.qty + 1); $('#qInput').value = pdState.qty; });
     $('#qInput').addEventListener('change', function(){ var n = parseInt(this.value, 10); pdState.qty = isNaN(n) ? 1 : Math.max(1, Math.min(99, n)); this.value = pdState.qty; });
     $('#pdAdd').addEventListener('click', function(){ addToCart(pid, pdState.vi, pdState.qty); });
-    $('#pdBuy').addEventListener('click', function(){ addToCart(pid, pdState.vi, pdState.qty); location.hash = '#/checkout'; });
+    $('#pdBuy').addEventListener('click', function(){ addToCart(pid, pdState.vi, pdState.qty); goCheckout(); });
     app.querySelectorAll('.tab-btns button').forEach(function(b){ b.addEventListener('click', function(){
       app.querySelectorAll('.tab-btns button').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on');
       $('#tabBody').innerHTML = tabHTML(p, parseInt(b.getAttribute('data-tab'), 10));
@@ -1138,6 +1163,7 @@ function afterRender(path){
     }); });
     form.addEventListener('submit', function(e){
       e.preventDefault();
+      if(!user){ pendingAfterLogin = '#/checkout'; toast('অর্ডার করতে আগে সাইন ইন করুন — please sign in to place your order'); location.hash = '#/account'; return; }
       var pay = app.querySelector('input[name="pay"]:checked').value;
       if((pay === 'bKash' || pay === 'Nagad') && !$('#coTrx').value.trim()){ toast('Please enter your ' + pay + ' transaction ID'); $('#coTrx').focus(); return; }
       var phone = $('#coPhone').value.trim().replace(/[\s-]/g, '');
@@ -1189,8 +1215,8 @@ function afterRender(path){
     if(tl){
       tl.addEventListener('click', function(){ tl.classList.add('on'); tr.classList.remove('on'); lf.style.display = 'grid'; rf.style.display = 'none'; });
       tr.addEventListener('click', function(){ tr.classList.add('on'); tl.classList.remove('on'); rf.style.display = 'grid'; lf.style.display = 'none'; });
-      lf.addEventListener('submit', function(e){ e.preventDefault(); user = {name: 'SP Bazar Customer', phone: $('#liPhone').value.trim()}; syncCartBadges(); toast('Welcome back!'); render(); });
-      rf.addEventListener('submit', function(e){ e.preventDefault(); user = {name: $('#rgName').value.trim(), phone: $('#rgPhone').value.trim()}; syncCartBadges(); toast('Account created — welcome to SP Bazar!'); render(); });
+      lf.addEventListener('submit', function(e){ e.preventDefault(); user = {name: 'SP Bazar Customer', phone: $('#liPhone').value.trim()}; afterAuth('Welcome back!'); });
+      rf.addEventListener('submit', function(e){ e.preventDefault(); user = {name: $('#rgName').value.trim(), phone: $('#rgPhone').value.trim()}; afterAuth('Account created — welcome to SP Bazar!'); });
     }
     var lo = $('#logoutBtn'); if(lo) lo.addEventListener('click', function(){ user = null; syncCartBadges(); toast('Signed out'); render(); });
     app.querySelectorAll('[data-track]').forEach(function(b){ b.addEventListener('click', function(){ sessionStorage.setItem('spb_track', b.getAttribute('data-track')); location.hash = '#/track'; }); });
@@ -1207,7 +1233,11 @@ document.addEventListener('click', function(e){
   var add = e.target.closest('[data-add]');
   if(add){ addToCart(parseInt(add.getAttribute('data-add'), 10), 0, 1); return; }
   var buy = e.target.closest('[data-buy]');
-  if(buy){ addToCart(parseInt(buy.getAttribute('data-buy'), 10), 0, 1); location.hash = '#/checkout'; return; }
+  if(buy){ addToCart(parseInt(buy.getAttribute('data-buy'), 10), 0, 1); goCheckout(); return; }
+  var co = e.target.closest('[data-checkout]');
+  if(co){ goCheckout(); return; }
+  var lg = e.target.closest('[data-login-next]');
+  if(lg){ pendingAfterLogin = lg.getAttribute('data-login-next'); location.hash = '#/account'; return; }
   var inc = e.target.closest('[data-inc]'); if(inc){ var k1 = inc.getAttribute('data-inc'); cart[k1].qty++; syncCartBadges(); render(); return; }
   var dec = e.target.closest('[data-dec]'); if(dec){ var k2 = dec.getAttribute('data-dec'); setQty(k2, cart[k2].qty - 1); render(); return; }
   var rem = e.target.closest('[data-remove]'); if(rem){ setQty(rem.getAttribute('data-remove'), 0); render(); return; }
