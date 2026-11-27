@@ -105,6 +105,8 @@
       .b-refunded{ background:var(--red-soft); color:var(--red); }
       .b-plain{ background:var(--card2); color:var(--ink2); }
       .b-plain::before{ display:none; }
+      .b-new{ background:#fde8d7; color:#c2410c; }
+      html[data-theme="dark"] .b-new{ background:#3a2413; color:#fdba74; }
       .avatar{
         width:38px; height:38px; border-radius:50%; flex:none; display:inline-flex;
         align-items:center; justify-content:center; font-size:12.5px; font-weight:600; color:#fff;
@@ -519,6 +521,7 @@
         <div class="nav-group">Menu</div>
         <button class="nav-item active" data-nav="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>Dashboard</button>
         <button class="nav-item" data-nav="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>Orders<span class="cnt" id="navPendingCnt">0</span></button>
+        <button class="nav-item" data-nav="store-orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/></svg>Store Orders<span class="cnt" id="navStoreCnt">0</span></button>
         <button class="nav-item" data-nav="products"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Products</button>
         <button class="nav-item" data-nav="categories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path d="M17 14v6M14 17h6"/></svg>Categories</button>
         <button class="nav-item" data-nav="customers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.4c2 .6 3.3 2.1 3.8 4.6"/></svg>Customers</button>
@@ -692,6 +695,39 @@
                 </table>
               </div>
               <div class="pager" id="ordersPager"></div>
+            </div>
+          </section>
+
+          <!-- ========== STORE ORDERS (storefront checkout) ========== -->
+          <section class="view" id="view-store-orders">
+            <div class="card" style="padding:16px 20px;margin-bottom:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+              <div class="dd-ic" style="background:var(--amber-soft);color:#d97706;width:42px;height:42px;border-radius:11px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/></svg></div>
+              <div style="flex:1;min-width:220px;">
+                <div style="font-weight:600;font-size:14.5px;">Orders from the storefront checkout</div>
+                <div class="small muted">Each order shows the customer's name, phone, full delivery address, items, total and payment details. Entries marked <b>Sample</b> are examples of how a checkout order looks — use Import Order to add a real order you received from the store checkout.</div>
+              </div>
+              <div style="text-align:right;">
+                <div class="stat-value" id="storeNewCount" style="font-size:21px;">0</div>
+                <div class="small muted">new orders waiting</div>
+              </div>
+            </div>
+            <div class="toolbar">
+              <div class="tabs" id="storeTabs"></div>
+              <div class="grow"></div>
+              <div class="filter-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input class="input" id="storeSearch" type="search" placeholder="Search order ID, name, phone..." />
+              </div>
+              <button class="btn primary" id="importOrderBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>Import Order</button>
+            </div>
+            <div class="card table-card">
+              <div style="overflow-x:auto;">
+                <table class="resp" id="storeTable">
+                  <thead><tr><th>Order</th><th>Customer</th><th>Delivery Address</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th style="text-align:right;">Actions</th></tr></thead>
+                  <tbody id="storeBody"></tbody>
+                </table>
+              </div>
+              <div class="pager" id="storePager"></div>
             </div>
           </section>
 
@@ -871,6 +907,43 @@
       <div class="drawer-b" id="drawerBody"></div>
     </aside>
 
+    <div class="modal wide" id="storeOrderModal" role="dialog" aria-modal="true">
+      <div class="modal-h"><div class="modal-t">Import Store Checkout Order</div><button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+      <div class="modal-b">
+        <form id="storeOrderForm">
+          <div class="field">
+            <label for="soJson">Order data from the store checkout (JSON) — optional</label>
+            <textarea class="input" id="soJson" style="min-height:64px;font-size:12.5px;" placeholder='{"id":"SPB-123456","name":"...","phone":"01...","district":"Dhaka","address":"...","pay":"bKash","trx":"...","items":[{"name":"...","variant":"1 kg","qty":1,"price":4000}],"total":4060}'></textarea>
+            <button class="btn sm ghost" type="button" id="soLoadJson" style="margin-top:8px;">Load from JSON</button>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label for="soId">Order ID</label><input class="input" id="soId" placeholder="Auto-generated if blank" /></div>
+            <div class="field"><label for="soReceived">Received</label><input class="input" id="soReceived" readonly /></div>
+            <div class="field"><label for="soName">Customer name *</label><input class="input" id="soName" required /></div>
+            <div class="field"><label for="soPhone">Customer phone *</label><input class="input" id="soPhone" required inputmode="tel" placeholder="01XXXXXXXXX" /></div>
+            <div class="field"><label for="soDistrict">District *</label><select class="select" id="soDistrict"><option>Dhaka</option><option>Gazipur</option><option>Narayanganj</option><option>Chattogram</option><option>Khulna</option><option>Rajshahi</option><option>Sylhet</option><option>Barishal</option><option>Rangpur</option><option>Mymensingh</option><option>Cumilla</option><option>Other</option></select></div>
+            <div class="field"><label for="soArea">Area / Thana</label><input class="input" id="soArea" placeholder="e.g. Mirpur 10" /></div>
+            <div class="field full"><label for="soAddress">Full delivery address *</label><input class="input" id="soAddress" required placeholder="House, Road, Block, Area" /></div>
+            <div class="field full"><label for="soNote">Order note</label><input class="input" id="soNote" placeholder="Any instruction from the customer" /></div>
+            <div class="field"><label for="soPay">Payment method</label><select class="select" id="soPay"><option>Cash on Delivery</option><option>bKash</option><option>Nagad</option></select></div>
+            <div class="field"><label for="soTrx">Transaction ID (bKash / Nagad)</label><input class="input" id="soTrx" placeholder="e.g. 9HX7K2LM1P" /></div>
+          </div>
+          <div class="field">
+            <label for="soItems">Items — one per line: Product name | pack / variant | qty | price (৳)</label>
+            <textarea class="input" id="soItems" style="min-height:76px;" placeholder="Sukkari Dates | 1 kg | 1 | 4000&#10;Sundarban Natural Honey | 500 gm | 2 | 650"></textarea>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label for="soDelivery">Delivery charge (৳)</label><input class="input" id="soDelivery" type="number" min="0" value="60" /></div>
+            <div class="field"><label>Order total</label><div class="input" id="soTotalText" style="display:flex;align-items:center;font-weight:600;">৳0</div></div>
+          </div>
+          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px;">
+            <button class="btn ghost" type="button" data-close>Cancel</button>
+            <button class="btn primary" type="submit">Add to Inbox</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <div class="modal" id="productModal" role="dialog" aria-modal="true">
       <div class="modal-h"><div class="modal-t" id="productModalTitle">Add Product</div><button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
       <div class="modal-b">
@@ -1008,14 +1081,14 @@
     ];
 
     var CUSTOMERS = [
-      { id:"c1", name:"Rahim Uddin",    phone:"01712345678", area:"Mirpur, Dhaka",      joined:"12 Jan 2026" },
-      { id:"c2", name:"Fatema Begum",   phone:"01819876543", area:"Uttara, Dhaka",      joined:"28 Jan 2026" },
-      { id:"c3", name:"Tanvir Hasan",   phone:"01611223344", area:"Chattogram",         joined:"03 Feb 2026" },
-      { id:"c4", name:"Nusrat Jahan",   phone:"01912349876", area:"Dhanmondi, Dhaka",   joined:"15 Feb 2026" },
-      { id:"c5", name:"Ariful Islam",   phone:"01555667788", area:"Sylhet",             joined:"22 Feb 2026" },
-      { id:"c6", name:"Sharmin Akter",  phone:"01798765432", area:"Khulna",             joined:"05 Mar 2026" },
-      { id:"c7", name:"Mahmudul Karim", phone:"01312345670", area:"Rajshahi",           joined:"18 Mar 2026" },
-      { id:"c8", name:"Ayesha Siddika", phone:"01400112233", area:"Banani, Dhaka",      joined:"02 Apr 2026" }
+      { id:"c1", name:"Rahim Uddin",    phone:"01712345678", area:"Mirpur, Dhaka",      address:"House 12, Road 5, Block C, Mirpur 10, Dhaka",        joined:"12 Jan 2026" },
+      { id:"c2", name:"Fatema Begum",   phone:"01819876543", area:"Uttara, Dhaka",      address:"House 7, Road 2, Sector 11, Uttara, Dhaka",          joined:"28 Jan 2026" },
+      { id:"c3", name:"Tanvir Hasan",   phone:"01611223344", area:"Chattogram",         address:"Flat 4B, Jamal Khan Road, Kotwali, Chattogram",      joined:"03 Feb 2026" },
+      { id:"c4", name:"Nusrat Jahan",   phone:"01912349876", area:"Dhanmondi, Dhaka",   address:"House 33, Road 8/A, Dhanmondi, Dhaka",                joined:"15 Feb 2026" },
+      { id:"c5", name:"Ariful Islam",   phone:"01555667788", area:"Sylhet",             address:"House 19, Zindabazar, Sylhet Sadar, Sylhet",         joined:"22 Feb 2026" },
+      { id:"c6", name:"Sharmin Akter",  phone:"01798765432", area:"Khulna",             address:"House 4, Sonadanga Main Road, Khulna",               joined:"05 Mar 2026" },
+      { id:"c7", name:"Mahmudul Karim", phone:"01312345670", area:"Rajshahi",           address:"House 21, Shaheb Bazar, Rajshahi",                   joined:"18 Mar 2026" },
+      { id:"c8", name:"Ayesha Siddika", phone:"01400112233", area:"Banani, Dhaka",      address:"House 9, Road 13, Block D, Banani, Dhaka",           joined:"02 Apr 2026" }
     ];
 
     var ORDERS = [
@@ -1033,6 +1106,18 @@
       { id:"SPB-1031", customer:"c6", date:"21 Nov 2026 · 12:14 PM", items:[{p:"p15",qty:1},{p:"p8",qty:1}],  delivery:60, pay:"Nagad", payStatus:"Paid",    status:"Shipped"   },
       { id:"SPB-1030", customer:"c4", date:"20 Nov 2026 · 09:47 AM", items:[{p:"p1",qty:2}],                  delivery:0,  pay:"bKash", payStatus:"Paid",    status:"Delivered" },
       { id:"SPB-1029", customer:"c7", date:"19 Nov 2026 · 05:29 PM", items:[{p:"p13",qty:3},{p:"p11",qty:1}], delivery:0,  pay:"COD",   payStatus:"Paid",    status:"Delivered" }
+    ];
+
+    /* Sample store-checkout orders (marked sample:true in the UI) showing the
+       exact fields the storefront checkout collects: name, phone, district,
+       area, full address, note, payment method + transaction ID, items with
+       pack variants. Real received orders are added via Import Order. */
+    var STORE_ORDERS = [
+      { id:"SPB-582314", name:"Rahim Uddin",   phone:"01712345678", district:"Dhaka",      area:"Mirpur 10",    address:"House 12, Road 5, Block C, Mirpur 10",        note:"Call before delivery",        pay:"bKash",            trx:"9HX7K2LM1P", sample:true, received:"28 Nov 2026 · 09:41 AM", status:"New",       delivery:0,  items:[{name:"Medjool Dates", variant:"500 gm", qty:1, price:1850},{name:"Pure Mustard Oil", variant:"1 litre", qty:2, price:420}] },
+      { id:"SPB-581907", name:"Fatema Begum",  phone:"01819876543", district:"Dhaka",      area:"Uttara",       address:"House 7, Road 2, Sector 11, Uttara",           note:"",                            pay:"Cash on Delivery", trx:"",           sample:true, received:"28 Nov 2026 · 08:17 AM", status:"New",       delivery:60, items:[{name:"Chinigura Rice", variant:"5 kg", qty:1, price:680},{name:"Masoor Dal", variant:"1 kg", qty:3, price:165}] },
+      { id:"SPB-580455", name:"Tanvir Hasan",  phone:"01611223344", district:"Chattogram", area:"Kotwali",      address:"Flat 4B, Jamal Khan Road, Kotwali",            note:"Deliver after 5 PM",          pay:"Nagad",            trx:"NGD82KX41Q", sample:true, received:"27 Nov 2026 · 06:03 PM", status:"Confirmed", delivery:60, items:[{name:"Pure Cow Ghee", variant:"500 gm", qty:1, price:850},{name:"Turmeric Powder", variant:"500 gm", qty:2, price:280}] },
+      { id:"SPB-579820", name:"Nusrat Jahan",  phone:"01912349876", district:"Dhaka",      area:"Dhanmondi",    address:"House 33, Road 8/A, Dhanmondi",                note:"",                            pay:"bKash",            trx:"BK77T2W90Z", sample:true, received:"27 Nov 2026 · 01:26 PM", status:"Shipped",   delivery:0,  items:[{name:"Family Combo Pack", variant:"7 items", qty:1, price:2999}] },
+      { id:"SPB-579204", name:"Ariful Islam",  phone:"01555667788", district:"Sylhet",     area:"Zindabazar",   address:"House 19, Zindabazar, Sylhet Sadar",           note:"Fragile — honey jars",        pay:"Cash on Delivery", trx:"",           sample:true, received:"26 Nov 2026 · 04:48 PM", status:"Delivered", delivery:0,  items:[{name:"Sundarban Natural Honey", variant:"500 gm", qty:2, price:650},{name:"Date Jaggery (Gura Gur)", variant:"1 kg", qty:1, price:450},{name:"Black Seed (Kalo Jira)", variant:"200 gm", qty:1, price:320}] }
     ];
 
     var TRANSACTIONS = [
@@ -1131,7 +1216,7 @@
     $("#visitStoreBtn").addEventListener("click", function(){ toast("The SP Bazar storefront is a separate page — this is the admin panel."); });
 
     /* ==================== NAVIGATION ==================== */
-    var TITLES = { dashboard:"Dashboard", orders:"Orders", products:"Products", categories:"Categories", customers:"Customers", transactions:"Transactions", reviews:"Reviews", coupons:"Coupons", blog:"Blog Posts", settings:"Settings" };
+    var TITLES = { dashboard:"Dashboard", orders:"Orders", "store-orders":"Store Orders", products:"Products", categories:"Categories", customers:"Customers", transactions:"Transactions", reviews:"Reviews", coupons:"Coupons", blog:"Blog Posts", settings:"Settings" };
     var currentView = "dashboard";
     function goTo(view){
       currentView = view;
@@ -1186,6 +1271,7 @@
 
     function notifications(){
       var list=[];
+      STORE_ORDERS.filter(function(o){return o.status==="New" && !o.sample;}).forEach(function(o){ list.push({icon:"cart", color:"var(--amber-soft)", tc:"#d97706", title:"New store checkout order "+o.id+" from "+o.name, sub:o.received+" · "+fmt(storeTotal(o))}); });
       var pend=ORDERS.filter(function(o){return o.status==="Pending";});
       pend.forEach(function(o){ var c=cust(o.customer); list.push({icon:"cart", color:"var(--amber-soft)", tc:"#d97706", title:"New order "+o.id+" from "+(c?c.name:""), sub:o.date+" · "+fmt(orderTotal(o))}); });
       PRODUCTS.filter(function(p){return p.active && p.stock>0 && p.stock<10;}).forEach(function(p){ list.push({icon:"box", color:"var(--red-soft)", tc:"#ef4444", title:"Low stock: "+p.name, sub:"Only "+p.stock+" left in stock"}); });
@@ -1216,6 +1302,8 @@
       if(ps.length){ html+='<div class="sr-head">Products</div>'+ps.map(function(p){ return '<button class="sr-item" data-sr="products"><span class="thumb" style="background:'+p.color+';width:34px;height:34px;font-size:12px;">'+esc(initials(p.name))+'</span><span><span class="st">'+esc(p.name)+'</span><br><span class="ss">'+fmt(p.price)+' · '+catName(p.cat)+'</span></span></button>'; }).join(""); }
       var os=ORDERS.filter(function(o){ var c=cust(o.customer); return o.id.toLowerCase().indexOf(q)>-1 || (c && c.name.toLowerCase().indexOf(q)>-1); }).slice(0,4);
       if(os.length){ html+='<div class="sr-head">Orders</div>'+os.map(function(o){ var c=cust(o.customer); return '<button class="sr-item" data-sr="orders" data-oid="'+o.id+'"><span class="thumb" style="background:var(--primary);width:34px;height:34px;font-size:11px;">#</span><span><span class="st">'+o.id+" · "+esc(c?c.name:"")+'</span><br><span class="ss">'+fmt(orderTotal(o))+" · "+o.status+'</span></span></button>'; }).join(""); }
+      var so=STORE_ORDERS.filter(function(o){ return o.id.toLowerCase().indexOf(q)>-1 || o.name.toLowerCase().indexOf(q)>-1 || o.phone.indexOf(q)>-1; }).slice(0,3);
+      if(so.length){ html+='<div class="sr-head">Store Checkout Orders</div>'+so.map(function(o){ return '<button class="sr-item" data-sr="store-orders" data-soid="'+o.id+'"><span class="thumb" style="background:var(--brand);width:34px;height:34px;font-size:11px;">#</span><span><span class="st">'+o.id+" · "+esc(o.name)+'</span><br><span class="ss">'+fmt(storeTotal(o))+" · "+o.status+" · "+esc(o.phone)+'</span></span></button>'; }).join(""); }
       var cs=CUSTOMERS.filter(function(c){ return c.name.toLowerCase().indexOf(q)>-1 || c.phone.indexOf(q)>-1; }).slice(0,3);
       if(cs.length){ html+='<div class="sr-head">Customers</div>'+cs.map(function(c){ return '<button class="sr-item" data-sr="customers"><span class="avatar" style="background:'+avColor(c.name)+';width:34px;height:34px;font-size:11px;">'+initials(c.name)+'</span><span><span class="st">'+esc(c.name)+'</span><br><span class="ss">'+esc(c.phone)+" · "+esc(c.area)+'</span></span></button>'; }).join(""); }
       box.innerHTML = html || '<div class="empty" style="padding:20px;">No results for "'+esc(q)+'"</div>';
@@ -1225,6 +1313,7 @@
       var it=e.target.closest("[data-sr]"); if(!it) return;
       var view=it.getAttribute("data-sr"); closeAllPops(); $("#globalSearch").value="";
       if(it.getAttribute("data-oid")){ goTo("orders"); openOrder(it.getAttribute("data-oid")); }
+      else if(it.getAttribute("data-soid")){ goTo("store-orders"); openStoreOrder(it.getAttribute("data-soid")); }
       else goTo(view);
     });
 
@@ -1239,8 +1328,9 @@
       $("#statProductsSub").textContent="↑ in "+CATEGORIES.length+" categories";
       $("#statCustomers").textContent=CUSTOMERS.length;
       $("#navPendingCnt").textContent=ORDERS.filter(function(o){return o.status==="Pending";}).length;
+      $("#navStoreCnt").textContent=STORE_ORDERS.filter(function(o){return o.status==="New" && !o.sample;}).length;
       $("#navReviewCnt").textContent=REVIEWS.filter(function(r){return !r.approved;}).length;
-      $("#railOrderDot").style.display=ORDERS.some(function(o){return o.status==="Pending";})?"block":"none";
+      $("#railOrderDot").style.display=(ORDERS.some(function(o){return o.status==="Pending";}) || STORE_ORDERS.some(function(o){return o.status==="New" && !o.sample;}))?"block":"none";
 
       /* recent orders — LineOne transactions style */
       $("#recentOrders").innerHTML = ORDERS.slice(0,5).map(function(o){
@@ -1465,7 +1555,8 @@
         '<div style="margin-top:16px;"><div class="card-t" style="font-size:13.5px;margin-bottom:4px;">Customer</div>'+
         '<div class="kv"><span class="k">Name</span><span class="v">'+esc(c?c.name:"")+'</span></div>'+
         '<div class="kv"><span class="k">Phone</span><span class="v">'+esc(c?c.phone:"")+'</span></div>'+
-        '<div class="kv"><span class="k">Delivery area</span><span class="v">'+esc(c?c.area:"")+'</span></div></div>'+
+        '<div class="kv"><span class="k">Delivery address</span><span class="v">'+esc(c?c.address:"")+'</span></div>'+
+        '<div class="kv"><span class="k">Area</span><span class="v">'+esc(c?c.area:"")+'</span></div></div>'+
         '<div style="margin-top:16px;"><div class="card-t" style="font-size:13.5px;margin-bottom:4px;">Items</div>'+
         o.items.map(function(it){ var p=prod(it.p); if(!p) return ""; return '<div class="order-item"><span class="thumb" style="background:'+p.color+';width:36px;height:36px;font-size:12px;">'+esc(initials(p.name))+'</span><span style="flex:1;"><span style="font-weight:500;font-size:13.5px;">'+esc(p.name)+'</span><br><span class="small muted">'+esc(p.unit)+" × "+it.qty+'</span></span><span class="money">'+fmt(p.price*it.qty)+'</span></div>'; }).join("")+
         '<div class="kv" style="margin-top:6px;"><span class="k">Subtotal</span><span class="v">'+fmt(orderSubtotal(o))+'</span></div>'+
@@ -1486,6 +1577,195 @@
         toast("Order "+o.id+" marked as "+ns+".");
       });
     }
+
+    /* ==================== STORE ORDERS (storefront checkout inbox) ==================== */
+    function storeSubtotal(o){ return o.items.reduce(function(s,it){ return s + it.price*it.qty; }, 0); }
+    function storeTotal(o){ return storeSubtotal(o) + (o.delivery||0); }
+    function storeItemCount(o){ return o.items.reduce(function(s,it){ return s+it.qty; }, 0); }
+    function storePayState(o){
+      if(o.status==="Cancelled") return o.pay==="Cash on Delivery" ? "Unpaid" : "Refunded";
+      if(o.pay==="Cash on Delivery") return o.status==="Delivered" ? "Paid" : "Unpaid";
+      return "Paid";
+    }
+    function payMethodLabel(pay){ return pay==="Cash on Delivery" ? "COD" : pay; }
+    function nowStamp(){
+      var d=new Date(), months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      var h=d.getHours(), ap=h>=12?"PM":"AM"; h=h%12||12;
+      function p2(n){ return (n<10?"0":"")+n; }
+      return d.getDate()+" "+months[d.getMonth()]+" "+d.getFullYear()+" · "+p2(h)+":"+p2(d.getMinutes())+" "+ap;
+    }
+
+    var storeFilter="All", storePage=1; var STORE_PER=7;
+    function renderStoreTabs(){
+      var counts={All:STORE_ORDERS.length};
+      ["New","Confirmed","Shipped","Delivered","Cancelled"].forEach(function(s){ counts[s]=STORE_ORDERS.filter(function(o){return o.status===s;}).length; });
+      $("#storeTabs").innerHTML=["All","New","Confirmed","Shipped","Delivered","Cancelled"].map(function(s){
+        return '<button class="tab'+(storeFilter===s?" active":"")+'" data-sfilter="'+s+'">'+s+'<span class="tc">'+counts[s]+"</span></button>";
+      }).join("");
+      $("#storeNewCount").textContent=STORE_ORDERS.filter(function(o){return o.status==="New" && !o.sample;}).length;
+    }
+    $("#storeTabs").addEventListener("click", function(e){
+      var t=e.target.closest("[data-sfilter]"); if(!t) return;
+      storeFilter=t.getAttribute("data-sfilter"); storePage=1; renderStoreOrders();
+    });
+    $("#storeSearch").addEventListener("input", function(){ storePage=1; renderStoreOrders(); });
+    function filteredStoreOrders(){
+      var q=$("#storeSearch").value.trim().toLowerCase();
+      return STORE_ORDERS.filter(function(o){
+        if(storeFilter!=="All" && o.status!==storeFilter) return false;
+        if(!q) return true;
+        return o.id.toLowerCase().indexOf(q)>-1 || o.name.toLowerCase().indexOf(q)>-1 || o.phone.indexOf(q)>-1 || o.district.toLowerCase().indexOf(q)>-1;
+      });
+    }
+    function renderStoreOrders(){
+      renderStoreTabs();
+      var list=filteredStoreOrders();
+      var pages=Math.max(1, Math.ceil(list.length/STORE_PER));
+      if(storePage>pages) storePage=pages;
+      var slice=list.slice((storePage-1)*STORE_PER, storePage*STORE_PER);
+      $("#storeBody").innerHTML = slice.length ? slice.map(function(o){
+        var names=o.items.map(function(it){ return it.name+" × "+it.qty; }).join(", ");
+        var ps=storePayState(o);
+        return '<tr>'+
+          '<td data-label="Order"><span class="money" style="color:var(--primary);cursor:pointer;" data-view-store="'+o.id+'">'+o.id+'</span>'+(o.sample?' <span class="badge b-plain" style="background:var(--amber-soft);color:#b45309;">Sample</span>':"")+'<br><span class="small muted">'+esc(o.received)+'</span></td>'+
+          '<td data-label="Customer"><div class="cell-main"><span class="avatar" style="background:'+avColor(o.name)+';width:34px;height:34px;font-size:11px;">'+initials(o.name)+'</span><span><span class="cm-t">'+esc(o.name)+'</span><br><span class="cm-s">'+esc(o.phone)+'</span></span></div></td>'+
+          '<td data-label="Delivery Address"><span style="font-size:13px;">'+esc(o.address)+'</span><br><span class="small muted">'+esc((o.area?o.area+", ":"")+o.district)+'</span></td>'+
+          '<td data-label="Items"><span>'+storeItemCount(o)+' items</span><br><span class="small muted">'+esc(names.length>36?names.slice(0,36)+"…":names)+'</span></td>'+
+          '<td data-label="Total"><span class="money">'+fmt(storeTotal(o))+'</span></td>'+
+          '<td data-label="Payment">'+esc(payMethodLabel(o.pay))+' '+payBadge(ps)+(o.trx?'<br><span class="small muted">Trx: '+esc(o.trx)+'</span>':'')+'</td>'+
+          '<td data-label="Status">'+statusBadge(o.status)+'</td>'+
+          '<td class="act"><div class="row-actions"><a class="icon-btn" href="tel:+88'+esc(o.phone)+'" title="Call customer" aria-label="Call customer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg></a>'+
+          '<button class="icon-btn" data-view-store="'+o.id+'" title="View order" aria-label="View order"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button></div></td></tr>';
+      }).join("") : '<tr><td colspan="8"><div class="empty">No store checkout orders match your filters.</div></td></tr>';
+      var pg='<span class="info">Showing '+slice.length+" of "+list.length+" store orders</span>";
+      pg+='<button class="pg-btn" id="sPrev" '+(storePage<=1?"disabled":"")+'>‹ Prev</button>';
+      for(var i=1;i<=pages;i++) pg+='<button class="pg-btn'+(i===storePage?" active":"")+'" data-spage="'+i+'">'+i+"</button>";
+      pg+='<button class="pg-btn" id="sNext" '+(storePage>=pages?"disabled":"")+'>Next ›</button>';
+      $("#storePager").innerHTML=pg;
+      var prev=$("#sPrev"), next=$("#sNext");
+      if(prev) prev.addEventListener("click", function(){ storePage--; renderStoreOrders(); });
+      if(next) next.addEventListener("click", function(){ storePage++; renderStoreOrders(); });
+      $$("#storePager [data-spage]").forEach(function(b){ b.addEventListener("click", function(){ storePage=parseInt(b.getAttribute("data-spage"),10); renderStoreOrders(); }); });
+    }
+    document.addEventListener("click", function(e){
+      var v=e.target.closest("[data-view-store]"); if(v){ openStoreOrder(v.getAttribute("data-view-store")); }
+    });
+
+    /* store order drawer — full checkout details */
+    function openStoreOrder(id){
+      var o=STORE_ORDERS.filter(function(x){return x.id===id;})[0]; if(!o) return;
+      var steps=["New","Confirmed","Shipped","Delivered"];
+      var idx=steps.indexOf(o.status);
+      var stepper = o.status==="Cancelled"
+        ? '<div style="background:var(--red-soft);color:var(--red);border-radius:9px;padding:10px 14px;font-weight:500;font-size:13px;margin:14px 0;">This order was cancelled'+(storePayState(o)==="Refunded"?" and the prepaid payment was refunded.":".")+'</div>'
+        : '<div class="stepper">'+steps.map(function(s,i){ return '<div class="step'+(i<=idx?" done":"")+'">'+s+"</div>"; }).join("")+"</div>";
+      var ps=storePayState(o);
+      $("#drawerTitle").textContent="Store Order "+o.id;
+      $("#drawerBody").innerHTML =
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">'+statusBadge(o.status)+payBadge(ps)+'<span class="badge b-plain" style="background:var(--card2);">Store checkout</span>'+(o.sample?'<span class="badge b-plain" style="background:var(--amber-soft);color:#b45309;">Sample data</span>':"")+'<span class="small muted" style="margin-left:auto;">'+esc(o.received)+'</span></div>'+
+        stepper+
+        '<div style="margin-top:16px;"><div class="card-t" style="font-size:13.5px;margin-bottom:4px;">Customer &amp; Delivery</div>'+
+        '<div class="kv"><span class="k">Name</span><span class="v">'+esc(o.name)+'</span></div>'+
+        '<div class="kv"><span class="k">Phone</span><span class="v"><a href="tel:+88'+esc(o.phone)+'">'+esc(o.phone)+'</a></span></div>'+
+        '<div class="kv"><span class="k">Full address</span><span class="v">'+esc(o.address)+'</span></div>'+
+        '<div class="kv"><span class="k">Area / District</span><span class="v">'+esc((o.area?o.area+", ":"")+o.district)+'</span></div>'+
+        (o.note?'<div class="kv"><span class="k">Order note</span><span class="v">'+esc(o.note)+'</span></div>':"")+'</div>'+
+        '<div style="margin-top:16px;"><div class="card-t" style="font-size:13.5px;margin-bottom:4px;">Payment</div>'+
+        '<div class="kv"><span class="k">Method</span><span class="v">'+esc(o.pay)+'</span></div>'+
+        (o.trx?'<div class="kv"><span class="k">Transaction ID</span><span class="v">'+esc(o.trx)+'</span></div>':"")+
+        '<div class="kv"><span class="k">Payment status</span><span class="v">'+ps+'</span></div></div>'+
+        '<div style="margin-top:16px;"><div class="card-t" style="font-size:13.5px;margin-bottom:4px;">Items</div>'+
+        o.items.map(function(it){ return '<div class="order-item"><span class="thumb" style="background:'+avColor(it.name)+';width:36px;height:36px;font-size:12px;">'+esc(initials(it.name))+'</span><span style="flex:1;"><span style="font-weight:500;font-size:13.5px;">'+esc(it.name)+'</span><br><span class="small muted">'+esc(it.variant)+" × "+it.qty+'</span></span><span class="money">'+fmt(it.price*it.qty)+'</span></div>'; }).join("")+
+        '<div class="kv" style="margin-top:6px;"><span class="k">Subtotal</span><span class="v">'+fmt(storeSubtotal(o))+'</span></div>'+
+        '<div class="kv"><span class="k">Delivery</span><span class="v">'+(o.delivery?fmt(o.delivery):"Free")+'</span></div>'+
+        '<div class="kv"><span class="k" style="color:var(--ink);font-weight:600;">Total</span><span class="v" style="font-size:15px;">'+fmt(storeTotal(o))+'</span></div></div>'+
+        '<div style="margin-top:18px;"><div class="card-t" style="font-size:13.5px;margin-bottom:8px;">Update status</div>'+
+        '<div style="display:flex;gap:10px;"><select class="select" id="storeDrawerStatus" style="flex:1;">'+
+        ["New","Confirmed","Shipped","Delivered","Cancelled"].map(function(s){ return '<option value="'+s+'"'+(o.status===s?" selected":"")+">"+s+"</option>"; }).join("")+
+        '</select><button class="btn primary" id="storeDrawerSave" type="button">Save</button></div></div>';
+      $("#overlay").classList.add("show");
+      $("#orderDrawer").classList.add("show");
+      $("#storeDrawerSave").addEventListener("click", function(){
+        o.status=$("#storeDrawerStatus").value;
+        renderStoreOrders(); renderDashboard(); openStoreOrder(o.id);
+        toast("Store order "+o.id+" marked as "+o.status+".");
+      });
+    }
+
+    /* import a store checkout order into the inbox */
+    function parseStoreItems(text){
+      var items=[];
+      String(text||"").split("\n").forEach(function(line){
+        line=line.trim(); if(!line) return;
+        var parts=line.split("|").map(function(x){ return x.trim(); });
+        if(parts.length<4) throw new Error("Each item line needs: name | variant | qty | price");
+        var qty=parseInt(parts[2],10), price=parseInt(parts[3],10);
+        if(!parts[0] || !(qty>0) || !(price>=0)) throw new Error("Check the item line: "+line);
+        items.push({ name:parts[0], variant:parts[1]||"", qty:qty, price:price });
+      });
+      return items;
+    }
+    function soCalcTotal(){
+      var sub=0;
+      try{ sub=parseStoreItems($("#soItems").value).reduce(function(s,it){ return s+it.price*it.qty; },0); }catch(e){ sub=0; }
+      var total=sub+(parseInt($("#soDelivery").value,10)||0);
+      $("#soTotalText").textContent=fmt(total);
+      return total;
+    }
+    ["soItems","soDelivery"].forEach(function(id){ $("#"+id).addEventListener("input", soCalcTotal); });
+    $("#importOrderBtn").addEventListener("click", function(){
+      $("#storeOrderForm").reset();
+      $("#soDelivery").value="60";
+      $("#soReceived").value=nowStamp();
+      soCalcTotal();
+      openModal("storeOrderModal");
+    });
+    $("#soLoadJson").addEventListener("click", function(){
+      var raw=$("#soJson").value.trim();
+      if(!raw){ toast("Paste the store checkout order JSON first."); return; }
+      var d;
+      try{ d=JSON.parse(raw); }catch(e){ toast("That JSON could not be read. Check and try again."); return; }
+      if(!d.name || !d.phone || !d.address || !d.items || !d.items.length){ toast("The order data is missing name, phone, address or items."); return; }
+      $("#soId").value=d.id||"";
+      $("#soName").value=d.name||"";
+      $("#soPhone").value=d.phone||"";
+      if(d.district) $("#soDistrict").value=d.district;
+      $("#soArea").value=d.area||"";
+      $("#soAddress").value=d.address||"";
+      $("#soNote").value=d.note||"";
+      if(d.pay) $("#soPay").value=d.pay;
+      $("#soTrx").value=d.trx||"";
+      $("#soItems").value=d.items.map(function(it){ return it.name+" | "+(it.variant||"")+" | "+it.qty+" | "+it.price; }).join("\n");
+      var sub=d.items.reduce(function(s,it){ return s+it.price*it.qty; },0);
+      $("#soDelivery").value = (typeof d.total==="number") ? Math.max(d.total-sub,0) : (sub>=2000?0:60);
+      soCalcTotal();
+      toast("Order data loaded — review it, then add it to the inbox.");
+    });
+    $("#storeOrderForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      var name=$("#soName").value.trim(), phone=$("#soPhone").value.trim(), address=$("#soAddress").value.trim();
+      if(!name || !phone || !address){ toast("Customer name, phone and full address are required."); return; }
+      var items;
+      try{ items=parseStoreItems($("#soItems").value); }catch(err){ toast(err.message); return; }
+      if(!items.length){ toast("Add at least one item line."); return; }
+      var pay=$("#soPay").value, trx=$("#soTrx").value.trim();
+      if((pay==="bKash"||pay==="Nagad") && !trx){ toast("Enter the "+pay+" transaction ID from the checkout."); return; }
+      var id=$("#soId").value.trim().toUpperCase();
+      if(!id){
+        do{ id="SPB-"+Math.floor(100000+Math.random()*900000); }while(STORE_ORDERS.some(function(o){return o.id===id;}) || ORDERS.some(function(o){return o.id===id;}));
+      }
+      if(STORE_ORDERS.some(function(o){return o.id===id;})){ toast("Order "+id+" is already in the inbox."); return; }
+      STORE_ORDERS.unshift({
+        id:id, name:name, phone:phone, district:$("#soDistrict").value, area:$("#soArea").value.trim(),
+        address:address, note:$("#soNote").value.trim(), pay:pay, trx:trx,
+        received:$("#soReceived").value||nowStamp(), status:"New",
+        delivery:parseInt($("#soDelivery").value,10)||0, items:items
+      });
+      closeModals();
+      storeFilter="All"; storePage=1; $("#storeSearch").value="";
+      renderStoreOrders(); renderDashboard();
+      toast("Store order "+id+" received in the inbox.");
+    });
 
     /* ==================== PRODUCTS ==================== */
     function fillCategorySelects(){
@@ -1629,7 +1909,7 @@
       var v=e.target.closest("[data-cview]"); if(!v) return;
       var c=cust(v.getAttribute("data-cview")); if(!c) return;
       var os=ORDERS.filter(function(o){return o.customer===c.id;});
-      $("#customerModalBody").innerHTML='<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px;"><span class="avatar" style="background:'+avColor(c.name)+';width:46px;height:46px;">'+initials(c.name)+'</span><div><div style="font-weight:600;">'+esc(c.name)+'</div><div class="small muted">'+esc(c.phone)+" · "+esc(c.area)+'</div></div></div>'+
+      $("#customerModalBody").innerHTML='<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px;"><span class="avatar" style="background:'+avColor(c.name)+';width:46px;height:46px;">'+initials(c.name)+'</span><div><div style="font-weight:600;">'+esc(c.name)+'</div><div class="small muted">'+esc(c.phone)+" · "+esc(c.area)+'</div><div class="small muted">'+esc(c.address||"")+'</div></div></div>'+
         (os.length ? os.map(function(o){ return '<div class="kv"><span class="k">'+o.id+'<br><span class="small">'+esc(o.date)+'</span></span><span class="v">'+fmt(orderTotal(o))+"<br>"+statusBadge(o.status)+"</span></div>"; }).join("") : '<div class="empty">This customer has not ordered yet.</div>');
       openModal("customerModal");
     });
@@ -1855,6 +2135,7 @@
       fillSettings();
       renderDashboard();
       renderOrders();
+      renderStoreOrders();
       renderProducts();
       renderCategories();
       renderCustomers();
