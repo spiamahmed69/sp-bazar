@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#F68B1E" />
+<title>Track Your Order | SP Bazar</title>
+<meta name="description" content="Track your SP Bazar order with your order ID (for example SPB-123456) and the phone number you used at checkout." />
+<meta name="author" content="SP Bazar" />
+<meta name="robots" content="index, follow" />
+<meta name="geo.region" content="BD" />
+<meta name="geo.placename" content="Dhaka, Bangladesh" />
+<link rel="canonical" href="https://sp-bazar.netlify.app/track-order/" />
+<link rel="icon" type="image/webp" href="/assets/img/hero-1.webp" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="SP Bazar" />
+<meta property="og:title" content="Track Your Order | SP Bazar" />
+<meta property="og:description" content="Track your SP Bazar order with your order ID (for example SPB-123456) and the phone number you used at checkout." />
+<meta property="og:url" content="https://sp-bazar.netlify.app/track-order/" />
+<meta property="og:image" content="https://sp-bazar.netlify.app/assets/img/hero-1.webp" />
+<meta property="og:image:width" content="1280" />
+<meta property="og:image:height" content="731" />
+<meta property="og:image:alt" content="SP Bazar — dates, honey, nuts and pure organic food" />
+<meta property="og:locale" content="en_US" />
+<meta property="og:locale:alternate" content="bn_BD" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Track Your Order | SP Bazar" />
+<meta name="twitter:description" content="Track your SP Bazar order with your order ID (for example SPB-123456) and the phone number you used at checkout." />
+<meta name="twitter:image" content="https://sp-bazar.netlify.app/assets/img/hero-1.webp" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://sp-bazar.netlify.app/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Track Your Order",
+      "item": "https://sp-bazar.netlify.app/track-order/"
+    }
+  ]
+}
+</script>
+<link rel="stylesheet" href="/assets/style.css" />
+</head>
+<body>
+<header class="site">
+  <div class="wrap header-in">
+    <button class="hamb" id="hambBtn" aria-label="Open menu"></button>
+    <a class="logo" href="/">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M6 22 24 7l18 15" stroke="#F68B1E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 20v19h26V20" stroke="#F68B1E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 38c0-6 1-10 5-13M24 38c0-6-1-10-5-13" stroke="#1FA855" stroke-width="3" stroke-linecap="round"/><path d="M29 25c3.5.3 5.5-1.4 6-5-3.5-.3-5.5 1.4-6 5ZM19 25c-3.5.3-5.5-1.4-6-5 3.5-.3-5.5 1.4-6 5Z" fill="#1FA855"/></svg>
+      <span class="logo-txt">SP<small>BAZAR</small></span>
+    </a>
+    <form class="searchbar" id="searchForm" action="/shop/" method="get">
+      <input type="search" name="q" id="searchInput" placeholder="Search for Products..." aria-label="Search products" />
+      <button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
+    </form>
+    <div class="h-actions">
+      <a class="h-act hide-m" href="/track-order/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.4-6.5-10.4A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.6C18.5 15.6 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.3"/></svg>Track Order</a>
+      <a class="h-act" href="/account/" id="accountAct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg><span id="accountLabel">Sign In</span></a>
+      <a class="h-act" href="/cart/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="20" r="1.4"/><circle cx="17.5" cy="20" r="1.4"/><path d="M3 3h2.2l2.4 12h10.6l2-8.5H6"/></svg>Cart<span class="cbadge" data-cart-count>0</span></a>
+      <button class="h-act hide-m" id="moreBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 7h16M4 12h10M4 17h16"/></svg>More</button>
+    </div>
+  </div>
+  <nav class="mainnav"><div class="wrap" id="mainNav"><a href="/">Home</a><a href="/shop/">Shop</a><a href="/combos/">Combos</a><a href="/organic/">Organic</a><a href="/honey/">Honey</a><a href="/oil-ghee/">Oil & Ghee</a><a href="/dates/">Dates</a><a href="/spices/">Spices</a><a href="/nuts-seeds/">Nuts & Seeds</a><a href="/beverage/">Beverage</a><a href="/rice/">Rice</a><a href="/flours-lentils/">Flours & Lentils</a><a href="/functional-food/">Functional Food</a><a href="/blogs/">Blogs</a><a href="/track-order/" class="active">Track Order</a><a href="/about/">About Us</a><a href="/contact/">Contact Us</a><a href="/faq/">FAQs</a></div></nav>
+</header>
+
+<div class="drawer" id="drawer">
+  <div class="scrim" data-close-drawer></div>
+  <div class="panel">
+    <h3>Menu <button class="close-x" data-close-drawer aria-label="Close menu">×</button></h3>
+    <div id="drawerLinks"><a href="/">Home</a><a href="/shop/">Shop</a><a href="/combos/">Combos</a><a href="/organic/">Organic</a><a href="/honey/">Honey</a><a href="/oil-ghee/">Oil & Ghee</a><a href="/dates/">Dates</a><a href="/spices/">Spices</a><a href="/nuts-seeds/">Nuts & Seeds</a><a href="/beverage/">Beverage</a><a href="/rice/">Rice</a><a href="/flours-lentils/">Flours & Lentils</a><a href="/functional-food/">Functional Food</a><a href="/blogs/">Blogs</a><a href="/track-order/" class="active">Track Order</a><a href="/about/">About Us</a><a href="/contact/">Contact Us</a><a href="/faq/">FAQs</a></div>
+  </div>
+</div>
+
+<main id="app">
+<div class="wrap"><div class="page-hero"><h1>Track Your Order</h1><p>Enter the order ID from your confirmation and the phone number you ordered with.</p></div><form class="track-form" id="trackForm"><div class="f-grid"><div class="f-field"><label for="trId">Order ID *</label><input id="trId" required placeholder="SPB-123456" /></div><div class="f-field"><label for="trPhone">Phone Number *</label><input id="trPhone" required placeholder="01XXXXXXXXX" inputmode="tel" /></div></div><button class="btn btn-solid" type="submit" style="width:100%;justify-content:center;margin-top:16px">Track Order</button><p id="trackMsg" style="color:var(--red);font-size:14px;margin:12px 0 0;display:none"></p></form><div id="trackResult"></div><p style="color:var(--muted);font-size:14px;margin-top:16px">Orders placed on this device are saved here. For older orders, WhatsApp 01400 661593 with your order ID.</p></div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="/">
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" style="width:40px;height:40px"><path d="M6 22 24 7l18 15" stroke="#F68B1E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 20v19h26V20" stroke="#F68B1E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 38c0-6 1-10 5-13M24 38c0-6-1-10-5-13" stroke="#1FA855" stroke-width="3" stroke-linecap="round"/><path d="M29 25c3.5.3 5.5-1.4 6-5-3.5-.3-5.5 1.4-6 5ZM19 25c-3.5.3-5.5-1.4-6-5 3.5-.3-5.5 1.4-6 5Z" fill="#1FA855"/></svg>
+          <span class="logo-txt" style="font-size:19px">SP<small>BAZAR</small></span>
+        </a>
+        <p class="foot-about">SP Bazar is an e-commerce platform dedicated to providing safe, pure and reliable food to every home in Bangladesh.</p>
+        <div class="foot-contact">
+          <div class="row"><span><b>01400 661593</b><br/>9:00 AM – 11:00 PM</span></div>
+          <div class="row"><span><b>support@spbazar.com.bd</b></span></div>
+          <div class="row"><span>Dhaka, Bangladesh</span></div>
+        </div>
+      </div>
+      <div>
+        <h4>Customer Service</h4>
+        <ul>
+          <li><a href="/contact/">Contact Us</a></li>
+          <li><a href="/track-order/">Track Order</a></li>
+          <li><a href="/returns/">Return &amp; Exchange</a></li>
+          <li><a href="/shipping/">Shipping Information</a></li>
+          <li><a href="/terms/">Terms &amp; Conditions</a></li>
+          <li><a href="/privacy/">Privacy Policy</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Useful Links</h4>
+        <ul>
+          <li><a href="/shop/">All Products</a></li>
+          <li><a href="/combos/">Combos Products</a></li>
+          <li><a href="/account/">My Account</a></li>
+          <li><a href="/about/">About Us</a></li>
+          <li><a href="/blogs/">Blogs</a></li>
+          <li><a href="/faq/">FAQs</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Follow Us</h4>
+        <p style="margin:12px 0 0;color:#3d3d42;font-size:14.5px">Stay connected with us</p>
+        <div class="app-box">
+          <b>DOWNLOAD OUR APP</b>
+          <div class="store-btns"><span class="store-chip">▶ Google Play</span><span class="store-chip"> App Store</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="foot-strip">
+      <div>
+        <h5>We Accept</h5>
+        <div class="chips"><span class="pay-chip" style="color:#E2136E">bKash</span><span class="pay-chip" style="color:#EE4023">Nagad</span><span class="pay-chip" style="color:#8C3494">Rocket</span><span class="pay-chip" style="color:#1A1F71">VISA</span><span class="pay-chip" style="color:#EB001B">Mastercard</span><span class="pay-chip" style="color:#2E77BC">Amex</span><span class="pay-chip">Cash on Delivery</span></div>
+      </div>
+      <div>
+        <h5>Our Delivery Partners</h5>
+        <div class="chips"><span class="pay-chip" style="color:#D32F2F">Pathao</span><span class="pay-chip" style="color:#F26522">Steadfast</span><span class="pay-chip" style="color:#ED1C24">REDX</span><span class="pay-chip" style="color:#00A651">eCourier</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="copybar"><div class="wrap"><span>© 2026 SP Bazar</span><span>Pure food, delivered to your door</span></div></div>
+  <div class="creditbar"><div class="wrap"><span>Project by <a href="https://nlith-agency.netlify.app/" target="_blank" rel="noopener">Nlith Agency</a></span><span>Developer: SP Siam Ahmed, CEO Nlith Agency</span></div></div>
+</footer>
+
+<nav class="bottom-nav" id="bottomNav">
+  <a href="/" data-nav="home">Home</a>
+  <a href="/shop/" data-nav="shop">Shop</a>
+  <a href="/cart/" data-nav="cart">Cart<span class="cbadge" data-cart-count>0</span></a>
+  <a href="/track-order/" data-nav="track">Track</a>
+  <a href="/account/" data-nav="account">Account</a>
+</nav>
+
+<a class="float-wa" href="https://wa.me/8801400661593" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">WhatsApp</a>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="/assets/sp.js" defer></script>
+</body>
+</html>
