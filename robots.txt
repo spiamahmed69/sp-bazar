@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /cart/
+Disallow: /account/
 Sitemap: https://sp-bazar.netlify.app/sitemap.xml
